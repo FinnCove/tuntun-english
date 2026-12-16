@@ -1,0 +1,77 @@
+name: Publish website
+on:
+  workflow_dispatch:
+    inputs:
+      asset_id:
+        description: Validated Pages archive ID
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 of the validated archive
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: website-production
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'Yuche2007/tuntun-english' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # GitHub restricts draft assets to publishers
+    steps:
+      - name: Verify the staged website
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET_ID: ${{ inputs.asset_id }}
+          SHA256: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$ASSET_ID" =~ ^[0-9]+$ && "$SHA256" =~ ^[0-9a-f]{64}$ ]]
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET_ID" > "$RUNNER_TEMP/site.zip"
+          echo "$SHA256  $RUNNER_TEMP/site.zip" | sha256sum --check
+      - name: Accept static web files only
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re, zipfile
+          required = set("index.html 404.html download.html updates.html about.html privacy.html help.html site.css site.js native.css robots.txt sitemap.xml .nojekyll share.jpg icon-64.png icon-192.png fonts/island.woff2 legal/font-ofl.txt legal/lucide.txt legal/qrcode.txt".split())
+          out = pathlib.Path("public")
+          with zipfile.ZipFile(os.environ["RUNNER_TEMP"] + "/site.zip") as z:
+              if len(z.namelist()) != len(set(z.namelist())) or sum(f.file_size for f in z.infolist()) > 20_000_000:
+                  raise ValueError("Unexpected site archive")
+              for name in z.namelist():
+                  if name not in required and not re.fullmatch(r"media/(art|screens)/[a-z0-9-]+\.webp", name):
+                      raise ValueError("Unexpected path")
+                  required.discard(name)
+                  data = z.read(name)
+                  if name.endswith((".html", ".js", ".css")) and any(key in data for key in (b"sourceMappingURL", b"__packages", b"localhost", b"127.0.0.1", b"tuntun-preview")):
+                      raise ValueError("Unexpected development resource")
+                  file = out / name
+                  file.parent.mkdir(parents=True, exist_ok=True)
+                  file.write_bytes(data)
+          if required:
+              raise ValueError("Incomplete website")
+          PY
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: public
+          retention-days: 1
+          include-hidden-files: true
+
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
