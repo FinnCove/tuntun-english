@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.repository == 'Yuche2007/tuntun-english' && github.ref == 'refs/heads/main'
+    if: github.repository_id == '1499081802' && github.repository_owner_id == '230844627' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
