@@ -2,6 +2,10 @@ name: Publish website
 on:
   workflow_dispatch:
     inputs:
+      test_apk:
+        description: Stage the pinned APK before linking it
+        type: boolean
+        default: false
       asset_id:
         description: Validated Pages archive ID
         required: true
@@ -56,6 +60,18 @@ jobs:
           if required:
               raise ValueError("Incomplete website")
           PY
+      - name: Include verified Android mirror for beta.125
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_APK: ${{ inputs.test_apk }}
+        run: |
+          set -euo pipefail
+          file='TuntunEnglish-1.0.2-beta.125-Android-arm64-v8a.apk'
+          if [[ "$TEST_APK" != true ]] && ! grep -Fq "downloads/$file" public/download.html; then exit 0; fi
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/902119377" > "$RUNNER_TEMP/android.apk"
+          echo "634d33b54f7f954b5bac1ae80cae211f7beed29a480652f55780723bd09d839a  $RUNNER_TEMP/android.apk" | sha256sum --check
+          mkdir -p public/downloads
+          mv "$RUNNER_TEMP/android.apk" "public/downloads/$file"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: public
