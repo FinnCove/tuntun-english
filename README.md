@@ -20,9 +20,13 @@
 | 查词、复习、了解新版功能 | [生词本与混合练习](https://finncove.github.io/tuntun-english/help.html#review) · [AI 设置与费用](https://finncove.github.io/tuntun-english/help.html#ai) |
 | 核对进度或排查问题 | [家庭配对](https://finncove.github.io/tuntun-english/help.html#pairing) · [常见问题](https://finncove.github.io/tuntun-english/help.html#faq) |
 
-## 版本和数据
+## 当前公开测试版
 
-[公开测试版](https://github.com/FinnCove/tuntun-english/releases/tag/clients-102-28)是安卓 beta.102 和 WorkBuddy .28，应用可能显示旧名称「吞吞英语」。新版生词本、混合练习和手机自动复查的说明供已安装相应版本的家庭参考。当前公开下载包不包含这些新版功能。Windows 安装助手未签名，遇到系统安全拦截请暂停安装。升级前请先备份学习与作业。
+[安卓 beta.122 · APK](https://github.com/FinnCove/tuntun-english/releases/download/clients-122-45/TuntunEnglish-1.0.2-beta.122-Android-arm64-v8a.apk) · [WorkBuddy .45 · EXE](https://github.com/FinnCove/tuntun-english/releases/download/clients-122-45/TuntunEnglish-1.0.2-beta.69-workbuddy.45-WorkBuddy-Setup.exe) · [发布说明与 SHA-256](https://github.com/FinnCove/tuntun-english/releases/tag/clients-122-45)
+
+- 安卓支持 Android 8.0 及以上 ARM64 设备。电脑端适用于 Windows x64。请先备份学习与作业，旧版本可能显示「吞吞英语」。
+- 查词后选择要练的意思，点「加入生词本」。可以和近期错词一起练习或带入游戏。手机可独立复查教材，AI 需家长自行开启，使用可能产生费用。
+- **Windows 安装助手未签名。** 遇到「很少有人下载」提示时请先暂停，核对来源、版本和 SHA-256。校验一致只说明文件内容相符。遇到系统拦截请停止安装，保留安全防护。详见[电脑安装说明](https://finncove.github.io/tuntun-english/help.html#workbuddy)。
 
 [隐私与儿童保护](https://finncove.github.io/tuntun-english/privacy.html) · [问题反馈](https://github.com/FinnCove/tuntun-english/issues) · [发布记录](https://github.com/FinnCove/tuntun-english/releases)
 
