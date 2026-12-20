@@ -41,14 +41,17 @@ jobs:
       - name: Accept static web files only
         run: |
           python3 - <<'PY'
-          import os, pathlib, re, zipfile
+          import hashlib, os, pathlib, re, zipfile
           required = set("index.html 404.html download.html updates.html about.html privacy.html help.html site.css site.js native.css robots.txt sitemap.xml .nojekyll share.jpg icon-64.png icon-192.png fonts/island.woff2 legal/font-ofl.txt legal/lucide.txt legal/qrcode.txt".split())
           out = pathlib.Path("public")
           with zipfile.ZipFile(os.environ["RUNNER_TEMP"] + "/site.zip") as z:
               if len(z.namelist()) != len(set(z.namelist())) or sum(f.file_size for f in z.infolist()) > 20_000_000:
                   raise ValueError("Unexpected site archive")
               for name in z.namelist():
-                  if name not in required and not re.fullmatch(r"media/(art|screens)/[a-z0-9-]+\.webp", name):
+                  if name == "media/island-letter.mp4":
+                      if hashlib.sha256(z.read(name)).hexdigest() != "4cb8855c11234d1f669fbd8d1188f62767c79d5eb6236f81b031eed8ab681d4a":
+                          raise ValueError("Unexpected film digest")
+                  elif name not in required and not re.fullmatch(r"media/(art|screens)/[a-z0-9-]+\.webp", name):
                       raise ValueError("Unexpected path")
                   required.discard(name)
                   data = z.read(name)
